@@ -1,0 +1,19 @@
+{
+  "servers": {
+    "codeintel": {
+      "command": "node",
+      "args": ["src/mcp-server.js"],
+      "cwd": "${workspaceFolder}/starter-kits/1-creative-apps/codeintel",
+      "env": {
+        "GITHUB_TOKEN": "${env:GITHUB_TOKEN}"
+      }
+    },
+    "workiq": {
+      "command": "npx",
+      "args": ["-y", "@anthropic-ai/workiq", "mcp"],
+      "env": {
+        "WORKIQ_TENANT_ID": "${env:WORKIQ_TENANT_ID}"
+      }
+    }
+  }
+}

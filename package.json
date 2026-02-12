@@ -1,0 +1,39 @@
+{
+  "name": "codeintel",
+  "version": "1.0.0",
+  "description": "Team Intelligence Hub — combines GitHub analytics with Microsoft 365 insights via WorkIQ MCP for business intelligence, team bandwidth analysis, and cross-platform insights",
+  "main": "src/server.js",
+  "type": "module",
+  "bin": {
+    "codeintel": "src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "mcp": "node src/mcp-server.js",
+    "cli": "node src/cli.js"
+  },
+  "keywords": [
+    "github",
+    "mcp",
+    "model-context-protocol",
+    "business-intelligence",
+    "workiq",
+    "copilot",
+    "analytics",
+    "team-intelligence",
+    "microsoft-365"
+  ],
+  "author": "CodeIntel Team",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "gif-encoder-2": "^1.0.5",
+    "puppeteer": "^24.37.2",
+    "sharp": "^0.34.5"
+  }
+}

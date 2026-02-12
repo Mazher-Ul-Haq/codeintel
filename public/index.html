@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeIntel — Team Intelligence Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-brand">
+        <div class="logo-pulse"></div>
+        <h1>CodeIntel</h1>
+        <div class="title-badge">
+          <span class="badge-prefix">Built under</span>
+          <span class="flip-counter" id="titleCounter">
+            <span class="flip-digit" data-target="1" style="--delay: 0.2s">0</span>
+            <span class="flip-digit" data-target="0" style="--delay: 0.5s">0</span>
+            <span class="flip-digit" data-target="0" style="--delay: 0.8s">0</span>
+          </span>
+          <span class="badge-suffix">min</span>
+          <span class="badge-spark"></span>
+        </div>
+      </div>
+      <div class="search-bar">
+        <input 
+          type="text" 
+          id="repoInput" 
+          placeholder="Enter repo (e.g., microsoft/vscode)" 
+          autocomplete="off"
+        />
+        <button id="analyzeBtn" onclick="analyzeRepo()">
+          <span class="btn-text">Analyze</span>
+          <span class="btn-loader hidden"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Loading State -->
+    <div id="loadingState" class="loading-state hidden">
+      <div class="loading-animation">
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring"></div>
+      </div>
+      <p class="loading-text">Reading the repository's story...</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="errorState" class="error-state hidden">
+      <div class="error-icon">⚠️</div>
+      <p id="errorMessage"></p>
+      <button onclick="dismissError()">Try Again</button>
+    </div>
+
+    <!-- Welcome State -->
+    <div id="welcomeState" class="welcome-state">
+      <div class="welcome-content">
+        <div class="welcome-icon">
+          <div class="orb">
+            <div class="orb-core"></div>
+            <div class="orb-ring orb-ring-1"></div>
+            <div class="orb-ring orb-ring-2"></div>
+            <div class="orb-ring orb-ring-3"></div>
+            <div class="orb-particle" style="--angle: 0deg; --dist: 52px; --d: 0s;"></div>
+            <div class="orb-particle" style="--angle: 72deg; --dist: 48px; --d: 0.4s;"></div>
+            <div class="orb-particle" style="--angle: 144deg; --dist: 55px; --d: 0.8s;"></div>
+            <div class="orb-particle" style="--angle: 216deg; --dist: 50px; --d: 1.2s;"></div>
+            <div class="orb-particle" style="--angle: 288deg; --dist: 53px; --d: 1.6s;"></div>
+          </div>
+        </div>
+        <h2>Team Intelligence Hub</h2>
+        <p>Analyze any GitHub repository and combine it with Microsoft 365 insights via WorkIQ MCP. See your team’s story — from code to collaboration.</p>
+        <div class="quick-picks">
+          <span>Try:</span>
+          <button class="quick-pick" onclick="quickPick('microsoft/typescript')">microsoft/typescript</button>
+          <button class="quick-pick" onclick="quickPick('vercel/next.js')">vercel/next.js</button>
+          <button class="quick-pick" onclick="quickPick('denoland/deno')">denoland/deno</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dashboard Content -->
+    <main id="dashboard" class="dashboard hidden">
+      <!-- Repo Header Card -->
+      <section class="card repo-header-card animate-in">
+        <div class="repo-info">
+          <h2 id="repoName" class="repo-name"></h2>
+          <p id="repoDescription" class="repo-description"></p>
+          <div class="repo-stats">
+            <span class="stat">⭐ <span id="repoStars">0</span></span>
+            <span class="stat">🍴 <span id="repoForks">0</span></span>
+            <span class="stat">👁️ <span id="repoWatchers">0</span></span>
+          </div>
+        </div>
+        <div class="mood-badge" id="moodBadge">
+          <span class="mood-emoji" id="moodEmoji"></span>
+          <span class="mood-label" id="moodLabel"></span>
+        </div>
+      </section>
+
+      <!-- Mood & Energy Section -->
+      <section class="card mood-card animate-in">
+        <h3>📊 Repository Pulse</h3>
+        <div class="energy-meter">
+          <div class="energy-label">Energy Level</div>
+          <div class="energy-bar-track">
+            <div class="energy-bar-fill" id="energyBar"></div>
+          </div>
+          <span class="energy-value" id="energyValue">0</span>
+        </div>
+        <div class="energy-meter">
+          <div class="energy-label">Health Score</div>
+          <div class="energy-bar-track health">
+            <div class="energy-bar-fill health-fill" id="healthBar"></div>
+          </div>
+          <span class="energy-value" id="healthValue">0%</span>
+        </div>
+        <p class="mood-description" id="moodDescription"></p>
+      </section>
+
+      <!-- Narrative Story -->
+      <section class="card narrative-card animate-in">
+        <h3>📖 The Story</h3>
+        <div class="narrative-content" id="narrativeContent"></div>
+      </section>
+
+      <!-- Language DNA -->
+      <section class="card dna-card animate-in">
+        <h3>🧬 Code DNA</h3>
+        <div class="dna-chart" id="dnaChart"></div>
+      </section>
+
+      <!-- Contributor Spotlights -->
+      <section class="card spotlights-card animate-in">
+        <h3>🌟 Contributor Spotlights</h3>
+        <div class="spotlights-grid" id="spotlightsGrid"></div>
+      </section>
+
+      <!-- Commit Poetry -->
+      <section class="card poetry-card animate-in">
+        <h3>📜 Commit Poetry</h3>
+        <div class="poetry-list" id="poetryList"></div>
+      </section>
+
+      <!-- Chapter Highlights -->
+      <section class="card chapter-card animate-in">
+        <h3>📚 Latest Chapter: <span id="chapterTitle"></span></h3>
+        <div class="chapter-commits" id="chapterCommits"></div>
+      </section>
+
+      <!-- PR & Issue Stats -->
+      <section class="card stats-card animate-in">
+        <h3>📈 Activity Overview</h3>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-number" id="prTotal">0</div>
+            <div class="stat-label">Pull Requests</div>
+            <div class="stat-detail">
+              <span class="stat-open" id="prOpen">0 open</span> · 
+              <span class="stat-merged" id="prMerged">0 merged</span>
+            </div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-number" id="issueTotal">0</div>
+            <div class="stat-label">Issues</div>
+            <div class="stat-detail">
+              <span class="stat-open" id="issueOpen">0 open</span> · 
+              <span class="stat-closed" id="issueClosed">0 closed</span>
+            </div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-number" id="commitCount">0</div>
+            <div class="stat-label">Recent Commits</div>
+            <div class="stat-detail">Latest activity</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BI Section Divider -->
+      <section class="card section-divider animate-in">
+        <h3>💼 Business Intelligence — Microsoft 365 via WorkIQ MCP</h3>
+        <p class="section-subtitle" id="biSourceLabel">Loading M365 data...</p>
+      </section>
+
+      <!-- Meeting Insights -->
+      <section class="card meetings-card animate-in">
+        <h3>📅 Meeting Insights</h3>
+        <div class="meeting-load" id="meetingLoad"></div>
+        <div class="meeting-stats" id="meetingStats"></div>
+        <div class="top-collaborators" id="topCollaborators"></div>
+      </section>
+
+      <!-- Team Bandwidth -->
+      <section class="card bandwidth-card animate-in">
+        <h3>👥 Team Bandwidth</h3>
+        <div class="bandwidth-health" id="bandwidthHealth"></div>
+        <div class="bandwidth-members" id="bandwidthMembers"></div>
+      </section>
+
+      <!-- Action Items -->
+      <section class="card actions-card animate-in">
+        <h3>📋 Action Items</h3>
+        <div class="actions-summary" id="actionsSummary"></div>
+        <div class="actions-list" id="actionsList"></div>
+      </section>
+
+      <!-- Cross-Platform Insights -->
+      <section class="card insights-card animate-in">
+        <h3>🔮 Cross-Platform Intelligence</h3>
+        <div class="insights-list" id="insightsList"></div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>Built under <span class="animated-number" id="footerCounter">0</span> minutes using GitHub Copilot, WorkIQ MCP &amp; GitHub MCP</p>
+    </footer>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    // Title badge: flip digits to target values on load
+    (function() {
+      document.querySelectorAll('.flip-digit').forEach(el => {
+        const target = el.dataset.target;
+        setTimeout(() => { el.textContent = target; }, parseFloat(el.style.getPropertyValue('--delay')) * 1000);
+      });
+    })();
+
+    // Footer counter: count up to 100 on scroll
+    (function() {
+      const counter = document.getElementById('footerCounter');
+      if (!counter) return;
+      let current = 0;
+      const target = 100;
+      const duration = 2000;
+      const steps = 60;
+      const increment = target / steps;
+      const interval = duration / steps;
+      const observer = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting) {
+          const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) { current = target; clearInterval(timer); }
+            counter.textContent = Math.round(current);
+          }, interval);
+          observer.disconnect();
+        }
+      }, { threshold: 0.5 });
+      observer.observe(counter);
+    })();
+  </script>
+</body>
+</html>
